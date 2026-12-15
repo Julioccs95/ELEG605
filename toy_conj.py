@@ -19,6 +19,7 @@ def empty_starting_point() -> str:
     return "0" * M
 
 
+#This is just to assess checks
 def test_empty_starting_point():
     result = empty_starting_point()
 
@@ -57,8 +58,11 @@ def bitstring_to_adj(s: str) -> np.ndarray:
 def bitstring_to_adj_v2(s: str) -> np.ndarray:
     "Same as above but it was made by claude as a more efficient alternative if needed"
     A = np.zeros((N, N))
+    #Gets the indices of the upper triangulare of the matrix, one above the diagonal entries
     iu = np.triu_indices(N, k=1)
+    #Fromiter gets the values where 1's appear and  inserts them in the triangular matrix
     A[iu] = np.fromiter((c == "1" for c in s), dtype=float, count=M)
+    #Adds the transpose for the lower half of the triangular matrix
     return A + A.T
 
 
@@ -89,10 +93,14 @@ def reward_calc(obj: str) -> float:
     if not nx.is_connected(G):
         return -1000.0 - nx.number_connected_components(G)
 
+    #Calculates the matchin number
     mu = len(nx.max_weight_matching(G, maxcardinality=True))
+    #Caclulates the right hand side of the inequality
     lower_bound = np.sqrt(A.shape[0] - 1) + 1
+    #Obtains the largest eigenvalue
     lam1 = float(np.linalg.eigvalsh(A)[-1])
 
+    #Returns the score of the object
     score = lower_bound - (lam1 + mu)
     return score
 
@@ -103,7 +111,7 @@ def is_counterexample(obj: str) -> bool:
 
 
 def _flip(s: str, k: int) -> str:
-    '''Flip bit k of the bitstring (add or delete one edge).'''
+    '''Flip bit k of the bitstring (add or delete one edge). For a specific edge'''
     return s[:k] + ("1" if s[k] == "0" else "0") + s[k+1:]
 
 
@@ -111,6 +119,7 @@ def _flip(s: str, k: int) -> str:
 #(at N=19 the best graph is a near-tree with 18 edges and every flip makes it worse).
 #The swap pass below moves one edge at a time without changing the number of edges.
 #CHANGED: default max_steps M -> 10*M so search from dense random graphs can finish at N=19
+#Also another change is the implementation of double flip
 def greedy_search_from_startpoint(db, obj: str, max_steps=10 * M,
                                   mode="two_flip", pair_samples=2000):
     '''
@@ -119,16 +128,20 @@ def greedy_search_from_startpoint(db, obj: str, max_steps=10 * M,
     pair_samples: how many random pairs to try per stalled step (None = all)
     '''
 
+    #Checks if the object is valid
     current = obj.strip()
     if not is_valid(current):
         current = empty_starting_point()
+        #Calculate the current score
     current_score = reward_calc(current)
 
     for _ in range(max_steps):
         improved = False
 
         # --- every mode: single flip ---
+        #Set the order of the bitstring based on the len
         order = list(range(M))
+        #conduct random order to avoid doing the same flip in the same order
         random.shuffle(order)
         for k in order:
             cand = _flip(current, k)
@@ -148,13 +161,16 @@ def greedy_search_from_startpoint(db, obj: str, max_steps=10 * M,
             pairs = [(i, j) for i in range(M) for j in range(i + 1, M)]
             random.shuffle(pairs)
         else:
+            #Samples random pairs from the M bitstring 
             pairs = (tuple(random.sample(range(M), 2)) for _ in range(pair_samples))
 
         for i, j in pairs:
             s = list(current)
             s[i] = "1" if s[i] == "0" else "0"
             s[j] = "1" if s[j] == "0" else "0"
+            #Joins the new values into new flipped values
             cand = "".join(s)
+            #Check if the graph is conncted
             if not nx.is_connected(nx.from_numpy_array(bitstring_to_adj(cand))):
                 continue
             sc = reward_calc(cand)
@@ -177,11 +193,14 @@ def count_improving_swaps(obj: str, limit: int = None):
     '''
     obj = obj.strip()
     base = reward_calc(obj)
+    #Get the list of indexes with i's and j's
     ones = [i for i in range(M) if obj[i] == "1"]
     zeros = [i for i in range(M) if obj[i] == "0"]
+    #Denote check, imporoving and disconnected as 0
     checked = improving = disconnected = 0
     for off in ones:
         for on in zeros:
+            #Checks if the limit checked is passed and if so, then return all of the number of imprved, disconnecred and checked
             if limit is not None and checked >= limit:
                 return improving, disconnected, checked, base
             s = list(obj)
@@ -256,10 +275,11 @@ def random_double_star():
 
 
 def random_graph_bits(p=None, connected=True, max_tries=100):
-    '''Erdos-Renyi G(N, p) as a bitstring. p is drawn at random if not given.'''
+    '''Random graph generated where p is drawn at random if not given.'''
     for _ in range(max_tries):
         q = p if p is not None else random.uniform(0.1, 0.4)
         s = "".join("1" if random.random() < q else "0" for _ in range(M))
+        #If true then not connected is False, then it checks connectivity. It is to try graphs that are connected and are not
         if not connected or nx.is_connected(nx.from_numpy_array(bitstring_to_adj(s))):
             return s
     return s   # fallback: may be disconnected; local search will still fix it
