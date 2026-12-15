@@ -30,7 +30,7 @@ from torch.utils.data import Dataset, DataLoader
 #Here we check for the model parameters
 @dataclass
 class ModelConfig:
-    block_size: int = None  # length of the input sequences (incl. START token)
+    block_size: int = None  # length of the input sequences
     #Longest sequence the model can read in tokens counting the starting tokens. the default is max_len + 1
     #This is also the length of the attention mask and the position embeddings
     vocab_size: int = None  # ids are in range [0 .. vocab_size - 1]
@@ -214,13 +214,16 @@ def generate(model, idx, max_new_tokens, temperature=1.0, top_k=None):
     #max_new_tokens - how much new tokens to generate
     """Extend idx one sampled token at a time, feeding each prediction back in."""
     block_size = model.get_block_size()
-    for _ in range(max_new_tokens):
+    for step in range(max_new_tokens):
         #generate one token at a time
         idx_cond = idx if idx.size(1) <= block_size else idx[:, -block_size:]
         #This makes sure that the generated output is within the block size, if not then we trim it
         logits, _ = model(idx_cond)
         #gets the logits from the model class or transformer, basically gets the prediciton
-        logits = logits[:, -1, :] / temperature
+        # was: logits = logits[:, -1, :] / temperature
+        t = temperature[step] if isinstance(temperature, (list, tuple)) else temperature
+        logits = logits[:, -1, :] / t
+
         #Keep only the prediction for the next token (the last position)
         if top_k is not None:
             v, _ = torch.topk(logits, top_k)
@@ -259,14 +262,18 @@ class SeqDataset(Dataset):
         return len(self.seqs)
 
     def __getitem__(self, i):
+        #Gets the sequence
         ix = torch.tensor(self.seqs[i][:self.max_len], dtype=torch.long)
-        #get sequence i and truncate to the max length
+        #Create all 0 tensore
         x = torch.zeros(self.max_len + 1, dtype=torch.long)
-        y = torch.zeros(self.max_len + 1, dtype=torch.long)
-        #create input and output as all 0 sequence
+        #Create all -1 tensor
+        y = torch.full((self.max_len + 1,), -1, dtype=torch.long)
+        #Creates new tensow with example [358] to [0,3,5,8,0,0]
         x[1:1 + len(ix)] = ix
+        #Create y as [3,5,8,-1,-1,-1]
         y[:len(ix)] = ix
-        y[len(ix) + 1:] = -1
+        #So this would basically make it so you start at 0 - > predict 5 ; then 5 -> predict 8 ; then 8 -> predict 3
+
         return x, y
 
 
@@ -309,6 +316,7 @@ def train(model, seqs, max_len, steps=2000, batch_size=32, lr=5e-4,
     loader = DataLoader(SeqDataset(seqs, max_len), batch_size=batch_size, shuffle=True)
     #Shuffle = True to prevent the model to seeing the same sequence of training points
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay,
+                                  #Beta is how much of the past gradients is remembered
                                   betas=(0.9, 0.99), eps=1e-8)
     model.train()
     step, loss = 0, None
@@ -316,10 +324,10 @@ def train(model, seqs, max_len, steps=2000, batch_size=32, lr=5e-4,
         for X, Y in loader:
             X, Y = X.to(device), Y.to(device)
             _, loss = model(X, Y)
-            optimizer.zero_grad(set_to_none=True)
+            optimizer.zero_grad(set_to_none=True) #Clear the gradiens
             #Delete the old gradients before computing the new ones in this case instead of 0 it's NONE
-            loss.backward()
-            optimizer.step()
+            loss.backward() #Compute the old gradients
+            optimizer.step() #Updates the weights
             step += 1
             if step % print_every == 0:
                 print(f"step {step} | loss {loss.item():.4f}")
@@ -345,16 +353,54 @@ def sample(model, num, max_len, temperature=1.0, top_k=None, batch_size=1000, de
     return out
 
 
+
+@torch.no_grad()
+def per_position_loss(model, seqs, max_len, batch_size=64, device="cpu"):
+    """Mean cross-entropy at each position, averaged over a batch of sequences."""
+    model.eval()
+    total = torch.zeros(max_len, dtype=torch.float64)
+    count = torch.zeros(max_len, dtype=torch.float64)
+    pad = 0  # START/STOP id; change if vocab.py pads with something else
+    for i in range(0, len(seqs), batch_size):
+        batch = seqs[i:i + batch_size]
+        x, y = [], []
+        for s in batch:
+            ids = ([0] + list(s) + [pad] * (max_len + 1))[:max_len + 1]
+            x.append(ids[:max_len])
+            y.append(ids[1:max_len + 1])
+        x = torch.tensor(x, dtype=torch.long, device=device)
+        y = torch.tensor(y, dtype=torch.long, device=device)
+        logits, _ = model(x)
+        loss = F.cross_entropy(logits.view(-1, logits.size(-1)),
+                               y.view(-1), reduction="none").view(y.shape)
+        for t in range(y.shape[1]):
+            #Take the sum of all the sequences on column t and their sum
+            total[t] += loss[:, t].sum()
+            count[t] += y.shape[0]
+            #Make sure the coun is at least 1
+    return (total / count.clamp(min=1)).tolist()
+
+
 if __name__ == "__main__":
-    # Quick self-test: the loss should fall well below its starting value
     import random
     import vocab
 
-    M = 105  # N = 15
+    M = 171  # your actual bitstring length (N = 19)
     data = ["".join(random.choice("01") for _ in range(M)) for _ in range(500)]
     vocab.train_tokenizer(data, n_tokens=100)
     seqs = [vocab.encode(s) for s in data]
     max_len = max(len(s) for s in seqs)
+
+    # --- dataset padding check ---
+    ds = SeqDataset([seqs[0]], max_len)
+    x, y = ds[0]
+    print("tokens:", len(seqs[0]), "max_len:", max_len)
+    print("x:", x.tolist())
+    print("y:", y.tolist())
+    # last real target must be STOP (0), the rest -1
+    assert y[len(seqs[0]) - 1].item() == 0, "last real target is not STOP"
+    assert (y[len(seqs[0]):] == -1).all(), "padding after STOP is not -1"
+    print("dataset padding OK")
 
     model = build_model(vocab.vocab_size(), max_len)
     train(model, seqs, max_len, steps=500)
@@ -362,3 +408,4 @@ if __name__ == "__main__":
     decoded = [vocab.decode(r) for r in sample(model, 20, max_len)]
     ok = sum(len(s) == M for s in decoded)
     print(f"{ok}/20 samples have the right length ({M} bits)")
+

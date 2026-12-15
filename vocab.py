@@ -65,9 +65,10 @@ def vocab_size() -> int:
 
 
 def encode(s: str) -> list[int]:
-    """Bitstring -> token ids (shifted +1 so 0 stays free)."""
-    #Encode means to actually encode a string like "0111" into respective id's like [2, 3]
-    return [i + 1 for i in _tokenizer.encode(s.strip()).ids]
+    """Bitstring -> token ids, terminated by the STOP id 0."""
+    #Shift into 1 to avoid being denoted into 0
+    return [i + 1 for i in _tokenizer.encode(s.strip()).ids] + [0]
+
 
 
 def decode(ids: list[int]) -> str:
