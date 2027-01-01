@@ -1,0 +1,1048 @@
+Settings run:
+# ---------------------------------------------------------------------------
+# FORMAL RUN (2x2 ablation, 3 seeds per arm) — reduced cost
+# ---------------------------------------------------------------------------
+RUN_TAG       = "formal"
+
+ROUNDS  = 7
+SEEDS   = 800      # was 2000; round 0 dominates runtime
+KEEP    = 75      # was 500; must stay clearly under the deduped pool
+STEPS   = 750      # was 1500; halves train time, still ample to move
+
+N_EIG      = 10
+K_CLUSTERS = 10    # ~10 picks per cluster at KEEP=100
+
+SEED_SOURCE  = "random"   # "empty" | "random" | "tree" | "mixed"
+SEARCH_MODE  = "two_flip"
+SELECT_MODE  = "diverse"
+
+TEMP_MODE  = "fixed"
+TEMP_FIXED = 1.3
+TEMP_A     = 0.8
+TEMP_B     = 0.3
+EARLY      = 5
+
+PAIR_SAMPLES = 1200     # was 3000; round 0 cost scales with this too
+
+RANDOM_SEEDS = [42, 43, 44]    # was `= 42` — needs the loop to mean anything
+
+
+
+
+
+[TIME] round 0 local_search: 1505.1s (800 restarts)
+  [diverse_select] pool 800 -> 75 | 10 clusters, sizes [202, 196, 118, 66, 64, 56, 35, 32]...
+[CHECK 0] adjacency symmetric, no self-loops: True | max feature change under relabelling: 3.55e-15 (OK)
+
+========== DIVERSITY DIAGNOSTICS: round 0 ==========
+[CHECK 1] k-means: requested k=10, non-empty clusters=10, inertia=1505.3
+          cluster sizes min/median/max = 9/60/202 | singletons=0 | largest cluster holds 25% of pool
+          cluster | size | picked | best score | mean edges | top eigenvalue
+                2 |   32 |      8 |    -1.2068 |       18.0 |          2.319
+                8 |  118 |      8 |    -2.9327 |       18.0 |          2.188
+                1 |   66 |      8 |    -2.9487 |       18.0 |          2.203
+                6 |   64 |      8 |    -2.9487 |       18.0 |          2.200
+                3 |   22 |      8 |    -2.9795 |       18.0 |          2.242
+                9 |    9 |      7 |    -2.9827 |       18.0 |          2.222
+                0 |  196 |      7 |    -3.8495 |       18.0 |          2.116
+                7 |  202 |      7 |    -3.8522 |       18.0 |          2.110
+                5 |   56 |      7 |    -4.7574 |       18.0 |          2.037
+                4 |   35 |      7 |    -4.8052 |       18.0 |          2.070
+[CHECK 2] round-robin: fair share ~8 per cluster | picked per cluster min/max = 7/8 | 0 small clusters fully taken: True
+          within-cluster picks are the top-scoring members: True
+C:\Users\16109\AppData\Local\Programs\Python\Python313\Lib\site-packages\networkx\algorithms\graph_hashing.py:211: UserWarning: The hashes produced for graphs without node or edge attributeschanged in v3.5 due to a bugfix (see documentation).
+  node_labels = _init_node_labels(G, edge_attr, node_attr)
+[CHECK 3] unique shapes (WL hash): pool=122 | diverse pick=15 | score-only top-75=14
+          clusters covered: diverse=10 | score-only=2 of 10
+[CHECK 4] best score kept: True | mean diverse=-3.3575 vs score-only=-2.5563 | overlap with score-only: 16/75
+          feature spread (mean dist to centroid): diverse=3.321 vs score-only=3.047  (diverse should be larger)
+====================================================
+
+[00:00:00] Pre-processing sequences       █████████████████████████████████████████████████████████████████████████████████████████████████████████████████ 0        /        0
+[00:00:00] Tokenize words                 █████████████████████████████████████████████████████████████████████████████████████████████████████████████████ 75       /       75
+[00:00:00] Count pairs                    █████████████████████████████████████████████████████████████████████████████████████████████████████████████████ 75       /       75
+[00:00:00] Compute merges                 █████████████████████████████████████████████████████████████████████████████████████████████████████████████████ 98       /       98
+[TEMP] mode=fixed | schedule=1.3
+[ENC] chars 171 | tokens 15 | ids [66, 11, 37, 18, 7, 40, 22, 87, 45, 90, 38, 2, 21, 47, 0] | back 171
+[LOSS] per-position mean loss: [4.994 4.852 4.847 4.904 4.988 4.649 4.667 4.777 4.694 4.814 4.776 4.944
+ 4.793 4.652 4.853 4.409 4.608 4.46  3.928]
+step 200 | loss 1.0575
+step 400 | loss 0.3328
+step 600 | loss 0.3084
+round 1: weight change = 0.075311
+[VALID] M=171 | first sample len 18 | valid=False | starts 000000000000000001
+[TEMPDIAG] round 1: bit rate early 0.030 | late 0.112 | uniq raw 565
+  [diverse_select] pool 155 -> 75 | 10 clusters, sizes [39, 29, 20, 16, 14, 13, 12, 7]...
+[TIME] round 1: train 16.4s | sample 1.4s | search 205.1s | select 0.0s | total 222.9s
+
+========== DIVERSITY DIAGNOSTICS: round 1 ==========
+[CHECK 1] k-means: requested k=10, non-empty clusters=10, inertia=62.8
+          cluster sizes min/median/max = 2/13/39 | singletons=0 | largest cluster holds 25% of pool
+          cluster | size | picked | best score | mean edges | top eigenvalue
+                7 |    2 |      2 |    -1.2068 |       18.0 |          2.449
+                9 |   16 |      9 |    -2.0515 |       18.0 |          2.297
+                0 |    3 |      3 |    -2.0601 |       18.0 |          2.303
+                4 |   29 |      9 |    -2.9327 |       18.0 |          2.184
+                6 |   39 |      9 |    -2.9400 |       18.0 |          2.191
+                5 |   13 |      9 |    -2.9487 |       18.0 |          2.217
+                2 |   12 |      9 |    -2.9795 |       18.0 |          2.222
+                8 |   20 |      9 |    -3.8495 |       18.0 |          2.096
+                3 |   14 |      9 |    -4.7574 |       18.0 |          2.016
+                1 |    7 |      7 |    -4.8052 |       18.0 |          2.048
+[CHECK 2] round-robin: fair share ~8 per cluster | picked per cluster min/max = 2/9 | 3 small clusters fully taken: True
+          within-cluster picks are the top-scoring members: True
+C:\Users\16109\AppData\Local\Programs\Python\Python313\Lib\site-packages\networkx\algorithms\graph_hashing.py:211: UserWarning: The hashes produced for graphs without node or edge attributeschanged in v3.5 due to a bugfix (see documentation).
+  node_labels = _init_node_labels(G, edge_attr, node_attr)
+[CHECK 3] unique shapes (WL hash): pool=26 | diverse pick=13 | score-only top-75=10
+          clusters covered: diverse=10 | score-only=6 of 10
+[CHECK 4] best score kept: True | mean diverse=-3.2609 vs score-only=-2.6708 | overlap with score-only: 33/75
+          feature spread (mean dist to centroid): diverse=3.022 vs score-only=1.819  (diverse should be larger)
+[CHECK 5] iterative refinement: 32/75 of db are new this round
+====================================================
+
+BESTGRAPH 000000000100001000010000000000000000000000100000000000001001110000000000000010000000000001000000110000000000000010000100000000000000000000000001000011000000000000000100000
+round 1: db[0] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 1: db[10] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 1: db[74] of 75 degrees [3, 3, 2, 2, 2] ... | max 3 | edges 18
+round 1: best -1.2068 | mean -3.2609 | raw sample mean (connected) -3.2513 | valid samples 310/800 | mean len 160.6 | raw uniq 565 | counterexamples 0
+round 1: temp=fixed | select=diverse | pool 385 | pool shapes 26 | db shapes 13 | best -1.2068 | db mean -3.2609
+step 200 | loss 0.2896
+step 400 | loss 0.2900
+step 600 | loss 0.2867
+round 2: weight change = 0.034389
+[VALID] M=171 | first sample len 117 | valid=False | starts 000000000000000011000000000000100000000010000000000000010010
+[TEMPDIAG] round 2: bit rate early 0.030 | late 0.115 | uniq raw 299
+  [diverse_select] pool 189 -> 75 | 10 clusters, sizes [39, 35, 33, 31, 15, 11, 11, 7]...
+[TIME] round 2: train 16.1s | sample 1.4s | search 367.2s | select 0.0s | total 384.7s
+
+========== DIVERSITY DIAGNOSTICS: round 2 ==========
+[CHECK 1] k-means: requested k=10, non-empty clusters=10, inertia=69.7
+          cluster sizes min/median/max = 2/13/39 | singletons=0 | largest cluster holds 21% of pool
+          cluster | size | picked | best score | mean edges | top eigenvalue
+                6 |    2 |      2 |    -1.2068 |       18.0 |          2.449
+                8 |   15 |      9 |    -2.0515 |       18.0 |          2.295
+                1 |    5 |      5 |    -2.0601 |       18.0 |          2.303
+                4 |   35 |      9 |    -2.9327 |       18.0 |          2.179
+                2 |   39 |      9 |    -2.9400 |       18.0 |          2.193
+                9 |   33 |      9 |    -2.9487 |       18.0 |          2.199
+                7 |   11 |      9 |    -2.9795 |       18.0 |          2.222
+                5 |   11 |      8 |    -3.8495 |       18.0 |          2.096
+                3 |   31 |      8 |    -4.7574 |       18.0 |          2.020
+                0 |    7 |      7 |    -4.8052 |       18.0 |          2.048
+[CHECK 2] round-robin: fair share ~8 per cluster | picked per cluster min/max = 2/9 | 3 small clusters fully taken: True
+          within-cluster picks are the top-scoring members: True
+[CHECK 3] unique shapes (WL hash): pool=22 | diverse pick=11 | score-only top-75=7
+          clusters covered: diverse=10 | score-only=5 of 10
+[CHECK 4] best score kept: True | mean diverse=-3.1984 vs score-only=-2.6559 | overlap with score-only: 34/75
+          feature spread (mean dist to centroid): diverse=2.966 vs score-only=1.781  (diverse should be larger)
+[CHECK 5] iterative refinement: 28/75 of db are new this round
+====================================================
+
+BESTGRAPH 000000000100001000010000000000000000000000100000000000001001110000000000000010000000000001000000110000000000000010000100000000000000000000000001000011000000000000000100000
+round 2: db[0] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 2: db[10] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 2: db[74] of 75 degrees [3, 3, 2, 2, 2] ... | max 3 | edges 18
+round 2: best -1.2068 | mean -3.1984 | raw sample mean (connected) -3.2606 | valid samples 580/800 | mean len 165.9 | raw uniq 299 | counterexamples 0
+round 2: temp=fixed | select=diverse | pool 655 | pool shapes 22 | db shapes 11 | best -1.2068 | db mean -3.1984
+step 200 | loss 0.2918
+step 400 | loss 0.2822
+step 600 | loss 0.3055
+round 3: weight change = 0.027922
+[VALID] M=171 | first sample len 171 | valid=True | starts 000000000001000000000000000010000100000001000100000000010000
+[TEMPDIAG] round 3: bit rate early 0.018 | late 0.117 | uniq raw 289
+  [diverse_select] pool 189 -> 75 | 10 clusters, sizes [59, 46, 19, 14, 14, 11, 9, 8]...
+[TIME] round 3: train 15.9s | sample 1.4s | search 370.8s | select 0.0s | total 388.2s
+
+========== DIVERSITY DIAGNOSTICS: round 3 ==========
+[CHECK 1] k-means: requested k=10, non-empty clusters=10, inertia=85.9
+          cluster sizes min/median/max = 2/12/59 | singletons=0 | largest cluster holds 31% of pool
+          cluster | size | picked | best score | mean edges | top eigenvalue
+                6 |    2 |      2 |    -1.2068 |       18.0 |          2.449
+                2 |   14 |      9 |    -2.0515 |       18.0 |          2.294
+                9 |    7 |      7 |    -2.0601 |       18.0 |          2.306
+                0 |   46 |      9 |    -2.9327 |       18.0 |          2.180
+                4 |   59 |      8 |    -2.9400 |       18.0 |          2.195
+                7 |    9 |      8 |    -2.9795 |       18.0 |          2.222
+                3 |   11 |      8 |    -3.8495 |       18.0 |          2.094
+                8 |   14 |      8 |    -4.7574 |       18.0 |          2.000
+                5 |   19 |      8 |    -4.7946 |       18.0 |          2.037
+                1 |    8 |      8 |    -4.8052 |       18.0 |          2.051
+[CHECK 2] round-robin: fair share ~8 per cluster | picked per cluster min/max = 2/9 | 2 small clusters fully taken: True
+          within-cluster picks are the top-scoring members: True
+[CHECK 3] unique shapes (WL hash): pool=24 | diverse pick=12 | score-only top-75=7
+          clusters covered: diverse=10 | score-only=5 of 10
+[CHECK 4] best score kept: True | mean diverse=-3.3967 vs score-only=-2.6434 | overlap with score-only: 35/75
+          feature spread (mean dist to centroid): diverse=3.233 vs score-only=1.776  (diverse should be larger)
+[CHECK 5] iterative refinement: 25/75 of db are new this round
+====================================================
+
+BESTGRAPH 000000000100001000010000000000000000000000100000000000001001110000000000000010000000000001000000110000000000000010000100000000000000000000000001000011000000000000000100000
+round 3: db[0] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 3: db[10] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 3: db[74] of 75 degrees [3, 3, 2, 2, 2] ... | max 3 | edges 18
+round 3: best -1.2068 | mean -3.3967 | raw sample mean (connected) -3.3592 | valid samples 592/800 | mean len 168.0 | raw uniq 289 | counterexamples 0
+round 3: temp=fixed | select=diverse | pool 667 | pool shapes 24 | db shapes 12 | best -1.2068 | db mean -3.3967
+step 200 | loss 0.2858
+step 400 | loss 0.2732
+step 600 | loss 0.2864
+round 4: weight change = 0.024890
+[VALID] M=171 | first sample len 135 | valid=False | starts 100000000000100100000000000000000100000010000000010000000000
+[TEMPDIAG] round 4: bit rate early 0.025 | late 0.107 | uniq raw 262
+  [diverse_select] pool 175 -> 75 | 10 clusters, sizes [58, 27, 27, 18, 12, 11, 10, 8]...
+[TIME] round 4: train 15.9s | sample 1.5s | search 374.3s | select 0.0s | total 391.8s
+
+========== DIVERSITY DIAGNOSTICS: round 4 ==========
+[CHECK 1] k-means: requested k=10, non-empty clusters=10, inertia=56.2
+          cluster sizes min/median/max = 2/11/58 | singletons=0 | largest cluster holds 33% of pool
+          cluster | size | picked | best score | mean edges | top eigenvalue
+                6 |    2 |      2 |    -1.2068 |       18.0 |          2.449
+                3 |   18 |      9 |    -2.0515 |       18.0 |          2.296
+                8 |   12 |      9 |    -2.0601 |       18.0 |          2.305
+                1 |   27 |      9 |    -2.9327 |       18.0 |          2.177
+                4 |   27 |      9 |    -2.9400 |       18.0 |          2.192
+                2 |    8 |      8 |    -2.9795 |       18.0 |          2.222
+                5 |   10 |      9 |    -3.8495 |       18.0 |          2.094
+                0 |   58 |      9 |    -4.7574 |       18.0 |          2.018
+                9 |   11 |      9 |    -4.8052 |       18.0 |          2.052
+                7 |    2 |      2 |    -4.8182 |       18.0 |          2.065
+[CHECK 2] round-robin: fair share ~8 per cluster | picked per cluster min/max = 2/9 | 2 small clusters fully taken: True
+          within-cluster picks are the top-scoring members: True
+[CHECK 3] unique shapes (WL hash): pool=22 | diverse pick=12 | score-only top-75=11
+          clusters covered: diverse=10 | score-only=5 of 10
+[CHECK 4] best score kept: True | mean diverse=-3.2863 vs score-only=-2.5392 | overlap with score-only: 38/75
+          feature spread (mean dist to centroid): diverse=2.820 vs score-only=1.828  (diverse should be larger)
+[CHECK 5] iterative refinement: 21/75 of db are new this round
+====================================================
+
+BESTGRAPH 000000000100001000010000000000000000000000100000000000001001110000000000000010000000000001000000110000000000000010000100000000000000000000000001000011000000000000000100000
+round 4: db[0] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 4: db[10] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 4: db[74] of 75 degrees [3, 3, 3, 2, 2] ... | max 3 | edges 18
+round 4: best -1.2068 | mean -3.2863 | raw sample mean (connected) -3.4951 | valid samples 606/800 | mean len 170.1 | raw uniq 262 | counterexamples 0
+round 4: temp=fixed | select=diverse | pool 681 | pool shapes 22 | db shapes 12 | best -1.2068 | db mean -3.2863
+step 200 | loss 0.2794
+step 400 | loss 0.2804
+step 600 | loss 0.2827
+round 5: weight change = 0.023203
+[VALID] M=171 | first sample len 171 | valid=True | starts 000000000001000000000000000010000100000001000100000000010000
+[TEMPDIAG] round 5: bit rate early 0.032 | late 0.098 | uniq raw 211
+  [diverse_select] pool 193 -> 75 | 10 clusters, sizes [37, 34, 28, 26, 19, 18, 12, 9]...
+[TIME] round 5: train 15.9s | sample 1.4s | search 410.0s | select 0.1s | total 427.3s
+
+========== DIVERSITY DIAGNOSTICS: round 5 ==========
+[CHECK 1] k-means: requested k=10, non-empty clusters=10, inertia=82.4
+          cluster sizes min/median/max = 2/18/37 | singletons=0 | largest cluster holds 19% of pool
+          cluster | size | picked | best score | mean edges | top eigenvalue
+                6 |    2 |      2 |    -1.2068 |       18.0 |          2.449
+                1 |   19 |      9 |    -2.0515 |       18.0 |          2.294
+                5 |   12 |      8 |    -2.0601 |       18.0 |          2.305
+                2 |   18 |      8 |    -2.9327 |       18.0 |          2.177
+                8 |   26 |      8 |    -2.9400 |       18.0 |          2.197
+                0 |   34 |      8 |    -2.9487 |       18.0 |          2.156
+                7 |    8 |      8 |    -2.9795 |       18.0 |          2.222
+                3 |   28 |      8 |    -4.7574 |       18.0 |          2.000
+                9 |   37 |      8 |    -4.7946 |       18.0 |          2.042
+                4 |    9 |      8 |    -4.8052 |       18.0 |          2.048
+[CHECK 2] round-robin: fair share ~8 per cluster | picked per cluster min/max = 2/9 | 1 small clusters fully taken: True
+          within-cluster picks are the top-scoring members: True
+[CHECK 3] unique shapes (WL hash): pool=24 | diverse pick=12 | score-only top-75=10
+          clusters covered: diverse=10 | score-only=6 of 10
+[CHECK 4] best score kept: True | mean diverse=-3.2883 vs score-only=-2.5281 | overlap with score-only: 43/75
+          feature spread (mean dist to centroid): diverse=2.884 vs score-only=1.984  (diverse should be larger)
+[CHECK 5] iterative refinement: 24/75 of db are new this round
+====================================================
+
+BESTGRAPH 000000000100001000010000000000000000000000100000000000001001110000000000000010000000000001000000110000000000000010000100000000000000000000000001000011000000000000000100000
+round 5: db[0] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 5: db[10] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 5: db[74] of 75 degrees [3, 3, 2, 2, 2] ... | max 3 | edges 18
+round 5: best -1.2068 | mean -3.2883 | raw sample mean (connected) -3.3978 | valid samples 665/800 | mean len 170.3 | raw uniq 211 | counterexamples 0
+round 5: temp=fixed | select=diverse | pool 740 | pool shapes 24 | db shapes 12 | best -1.2068 | db mean -3.2883
+step 200 | loss 0.2824
+step 400 | loss 0.2759
+step 600 | loss 0.2518
+round 6: weight change = 0.023357
+[VALID] M=171 | first sample len 171 | valid=True | starts 000000000000000001000000000001100000010000000010000000011000
+[TEMPDIAG] round 6: bit rate early 0.024 | late 0.102 | uniq raw 224
+  [diverse_select] pool 186 -> 75 | 10 clusters, sizes [45, 34, 29, 24, 18, 16, 9, 8]...
+[TIME] round 6: train 16.9s | sample 1.5s | search 654.1s | select 0.0s | total 672.5s
+
+========== DIVERSITY DIAGNOSTICS: round 6 ==========
+[CHECK 1] k-means: requested k=10, non-empty clusters=10, inertia=67.8
+          cluster sizes min/median/max = 1/17/45 | singletons=1 | largest cluster holds 24% of pool
+          cluster | size | picked | best score | mean edges | top eigenvalue
+                4 |    2 |      2 |    -1.2068 |       18.0 |          2.449
+                3 |   16 |     10 |    -2.0515 |       18.0 |          2.294
+                8 |    9 |      9 |    -2.0601 |       18.0 |          2.303
+                7 |    1 |      1 |    -2.1301 |       18.0 |          2.373
+                2 |   29 |      9 |    -2.9327 |       18.0 |          2.177
+                6 |   45 |      9 |    -2.9400 |       18.0 |          2.191
+                0 |   18 |      9 |    -2.9487 |       18.0 |          2.181
+                5 |    8 |      8 |    -2.9795 |       18.0 |          2.222
+                9 |   24 |      9 |    -4.7574 |       18.0 |          2.000
+                1 |   34 |      9 |    -4.7946 |       18.0 |          2.041
+[CHECK 2] round-robin: fair share ~8 per cluster | picked per cluster min/max = 1/10 | 2 small clusters fully taken: True
+          within-cluster picks are the top-scoring members: True
+[CHECK 3] unique shapes (WL hash): pool=23 | diverse pick=11 | score-only top-75=6
+          clusters covered: diverse=10 | score-only=6 of 10
+[CHECK 4] best score kept: True | mean diverse=-3.1040 vs score-only=-2.5854 | overlap with score-only: 40/75
+          feature spread (mean dist to centroid): diverse=2.846 vs score-only=1.860  (diverse should be larger)
+[CHECK 5] iterative refinement: 18/75 of db are new this round
+====================================================
+
+BESTGRAPH 000000000100001000010000000000000000000000100000000000001001110000000000000010000000000001000000110000000000000010000100000000000000000000000001000011000000000000000100000
+round 6: db[0] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 6: db[10] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 6: db[74] of 75 degrees [3, 3, 2, 2, 2] ... | max 3 | edges 18
+round 6: best -1.2068 | mean -3.1040 | raw sample mean (connected) -3.2772 | valid samples 655/800 | mean len 170.6 | raw uniq 224 | counterexamples 0
+round 6: temp=fixed | select=diverse | pool 730 | pool shapes 23 | db shapes 11 | best -1.2068 | db mean -3.1040
+step 200 | loss 0.2693
+step 400 | loss 0.2700
+step 600 | loss 0.2607
+round 7: weight change = 0.021759
+[VALID] M=171 | first sample len 171 | valid=True | starts 000000000001000000000001000000000000000100000000000110001010
+[TEMPDIAG] round 7: bit rate early 0.022 | late 0.103 | uniq raw 214
+  [diverse_select] pool 164 -> 75 | 10 clusters, sizes [38, 23, 21, 19, 16, 13, 12, 12]...
+[TIME] round 7: train 16.1s | sample 1.4s | search 410.5s | select 0.0s | total 428.1s
+
+========== DIVERSITY DIAGNOSTICS: round 7 ==========
+[CHECK 1] k-means: requested k=10, non-empty clusters=10, inertia=49.8
+          cluster sizes min/median/max = 2/14/38 | singletons=0 | largest cluster holds 23% of pool
+          cluster | size | picked | best score | mean edges | top eigenvalue
+                4 |    2 |      2 |    -1.2068 |       18.0 |          2.449
+                1 |   19 |      9 |    -2.0515 |       18.0 |          2.297
+                6 |   12 |      8 |    -2.0601 |       18.0 |          2.309
+                3 |   21 |      8 |    -2.9327 |       18.0 |          2.175
+                0 |   23 |      8 |    -2.9400 |       18.0 |          2.184
+                7 |   13 |      8 |    -2.9460 |       18.0 |          2.190
+                8 |   16 |      8 |    -2.9487 |       18.0 |          2.187
+                9 |   12 |      8 |    -2.9487 |       18.0 |          2.205
+                5 |    8 |      8 |    -2.9795 |       18.0 |          2.222
+                2 |   38 |      8 |    -4.7574 |       18.0 |          2.011
+[CHECK 2] round-robin: fair share ~8 per cluster | picked per cluster min/max = 2/9 | 1 small clusters fully taken: True
+          within-cluster picks are the top-scoring members: True
+[CHECK 3] unique shapes (WL hash): pool=20 | diverse pick=12 | score-only top-75=7
+          clusters covered: diverse=10 | score-only=5 of 10
+[CHECK 4] best score kept: True | mean diverse=-2.8937 vs score-only=-2.5275 | overlap with score-only: 35/75
+          feature spread (mean dist to centroid): diverse=2.316 vs score-only=1.863  (diverse should be larger)
+[CHECK 5] iterative refinement: 27/75 of db are new this round
+====================================================
+
+BESTGRAPH 000000000100001000010000000000000000000000100000000000001001110000000000000010000000000001000000110000000000000010000100000000000000000000000001000011000000000000000100000
+round 7: db[0] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 7: db[10] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 7: db[74] of 75 degrees [3, 3, 2, 2, 2] ... | max 3 | edges 18
+round 7: best -1.2068 | mean -2.8937 | raw sample mean (connected) -3.1838 | valid samples 663/800 | mean len 169.9 | raw uniq 214 | counterexamples 0
+round 7: temp=fixed | select=diverse | pool 738 | pool shapes 20 | db shapes 12 | best -1.2068 | db mean -2.8937
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# ---------------------------------------------------------------------------
+# FORMAL RUN (2x2 ablation, 3 seeds per arm) — reduced cost
+# ---------------------------------------------------------------------------
+RUN_TAG       = "formal"
+
+ROUNDS  = 7
+SEEDS   = 800      # was 2000; round 0 dominates runtime
+KEEP    = 75      # was 500; must stay clearly under the deduped pool
+STEPS   = 750      # was 1500; halves train time, still ample to move
+
+N_EIG      = 10
+K_CLUSTERS = 10    # ~10 picks per cluster at KEEP=100
+
+SEED_SOURCE  = "random"  # "empty" | "random" | "tree" | "mixed"
+SEARCH_MODE  = "two_flip"  # "one_flip" | "two_flip"
+SELECT_MODE  = "plain" # "diverse" | "plain"
+
+TEMP_MODE  =   "fixed" # "fixed" | "early_hot" | "early_cold"
+TEMP_FIXED = 1.3
+TEMP_A     = 0.8
+TEMP_B     = 0.3
+EARLY      = 5
+
+PAIR_SAMPLES = 1200     # was 3000; round 0 cost scales with this too
+
+RANDOM_SEEDS = [42, 43, 44]    # was `= 42` — needs the loop to mean anything
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[TIME] round 0 local_search: 1508.4s (800 restarts)
+[CHECK 0] adjacency symmetric, no self-loops: True | max feature change under relabelling: 2.66e-15 (OK)
+[round 0] no clustering happened (pool <= KEEP), nothing to check
+[00:00:00] Pre-processing sequences       █████████████████████████████████████████████████████████████████████████████████████████████████████████████████ 0        /        0
+[00:00:00] Tokenize words                 █████████████████████████████████████████████████████████████████████████████████████████████████████████████████ 75       /       75
+[00:00:00] Count pairs                    █████████████████████████████████████████████████████████████████████████████████████████████████████████████████ 75       /       75
+[00:00:00] Compute merges                 █████████████████████████████████████████████████████████████████████████████████████████████████████████████████ 98       /       98
+[TEMP] mode=fixed | schedule=1.3
+[ENC] chars 171 | tokens 17 | ids [81, 32, 2, 14, 16, 20, 12, 12, 14, 35, 32, 15, 39, 6, 37, 94, 0] | back 171
+[LOSS] per-position mean loss: [4.677 4.784 4.813 4.74  4.84  4.744 4.832 4.706 4.88  4.912 4.812 4.82
+ 4.794 4.894 4.805 4.641 4.315 4.397 4.56 ]
+step 200 | loss 1.0889
+step 400 | loss 0.3451
+step 600 | loss 0.3029
+round 1: weight change = 0.075175
+[VALID] M=171 | first sample len 171 | valid=True | starts 100000000000100000000100010000000000000000000000001000010000
+[TEMPDIAG] round 1: bit rate early 0.098 | late 0.110 | uniq raw 555
+[TIME] round 1: train 16.6s | sample 1.5s | search 214.7s | select 0.0s | total 232.8s
+BESTGRAPH 000000000001000000100000000000000000000001100000010000000001000000000000001000001000001000000100010000010000000000000000100000000100000000000000000000000101110000000000000
+round 1: db[0] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 1: db[10] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 1: db[74] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 1: best -1.2068 | mean -1.9768 | raw sample mean (connected) -2.3652 | valid samples 324/800 | mean len 163.5 | raw uniq 555 | counterexamples 0
+C:\Users\16109\AppData\Local\Programs\Python\Python313\Lib\site-packages\networkx\algorithms\graph_hashing.py:211: UserWarning: The hashes produced for graphs without node or edge attributeschanged in v3.5 due to a bugfix (see documentation).
+  node_labels = _init_node_labels(G, edge_attr, node_attr)
+round 1: temp=fixed | select=plain | pool 399 | pool shapes 20 | db shapes 4 | best -1.2068 | db mean -1.9768
+step 200 | loss 0.3076
+step 400 | loss 0.2772
+step 600 | loss 0.2896
+round 2: weight change = 0.035432
+[VALID] M=171 | first sample len 171 | valid=True | starts 000001000000000000000001000000001000001000000000010000100000
+[TEMPDIAG] round 2: bit rate early 0.086 | late 0.116 | uniq raw 381
+[TIME] round 2: train 16.0s | sample 1.4s | search 286.8s | select 0.0s | total 304.2s
+BESTGRAPH 000001011001100000000001000000000000000000000010000000100000000000000000000100010100000000000000000000000001000000100000000000000010000000000010000001000000000000100001000
+round 2: db[0] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 2: db[10] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 2: db[74] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 2: best -1.2068 | mean -1.8164 | raw sample mean (connected) -1.9682 | valid samples 498/800 | mean len 167.0 | raw uniq 381 | counterexamples 0
+round 2: temp=fixed | select=plain | pool 573 | pool shapes 9 | db shapes 4 | best -1.2068 | db mean -1.8164
+step 200 | loss 0.3020
+step 400 | loss 0.2769
+step 600 | loss 0.2859
+round 3: weight change = 0.030676
+[VALID] M=171 | first sample len 138 | valid=False | starts 000010000100000110000010000110000000000010000010000000010000
+[TEMPDIAG] round 3: bit rate early 0.061 | late 0.116 | uniq raw 347
+[TIME] round 3: train 17.1s | sample 1.6s | search 285.3s | select 0.0s | total 304.0s
+BESTGRAPH 000000100000000000000000000000001000000110000000000000010000000000000000000001000000000000100000000000110010000100000000101001000000010000000100000010000100000000000000000
+round 3: db[0] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 3: db[10] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 3: db[74] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 3: best -1.2068 | mean -1.6700 | raw sample mean (connected) -1.8838 | valid samples 535/800 | mean len 167.7 | raw uniq 347 | counterexamples 0
+round 3: temp=fixed | select=plain | pool 610 | pool shapes 10 | db shapes 5 | best -1.2068 | db mean -1.6700
+step 200 | loss 0.2748
+step 400 | loss 0.2721
+step 600 | loss 0.2934
+round 4: weight change = 0.029272
+[VALID] M=171 | first sample len 171 | valid=True | starts 000100000000010001000100000000000000000001100000001000101001
+[TEMPDIAG] round 4: bit rate early 0.038 | late 0.144 | uniq raw 275
+[TIME] round 4: train 16.2s | sample 1.5s | search 310.5s | select 0.0s | total 328.2s
+BESTGRAPH 000000100000000000000000000000001000000100000000000000010000000000000000000001000000000000100000000000110010000100001000101001000000000000000100000010000100000000010000000
+round 4: db[0] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 4: db[10] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 4: db[74] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 4: best -1.2068 | mean -1.4790 | raw sample mean (connected) -1.7453 | valid samples 601/800 | mean len 169.9 | raw uniq 275 | counterexamples 0
+round 4: temp=fixed | select=plain | pool 676 | pool shapes 6 | db shapes 5 | best -1.2068 | db mean -1.4790
+step 200 | loss 0.2816
+step 400 | loss 0.2685
+step 600 | loss 0.2745
+round 5: weight change = 0.027449
+[VALID] M=171 | first sample len 171 | valid=True | starts 000001010011100000000001000000000000000100000010000000100000
+[TEMPDIAG] round 5: bit rate early 0.032 | late 0.164 | uniq raw 231
+[TIME] round 5: train 16.2s | sample 1.5s | search 338.8s | select 0.0s | total 356.5s
+BESTGRAPH 000000100000000000000000000000001000000100000000000000010000000000000000000001000000000000100000000000110010000100001000101001000000000000000100000010000100000000010000000
+round 5: db[0] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 5: db[10] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 5: db[74] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 5: best -1.2068 | mean -1.3793 | raw sample mean (connected) -1.5892 | valid samples 649/800 | mean len 169.2 | raw uniq 231 | counterexamples 0
+round 5: temp=fixed | select=plain | pool 724 | pool shapes 8 | db shapes 6 | best -1.2068 | db mean -1.3793
+step 200 | loss 0.2755
+step 400 | loss 0.2792
+step 600 | loss 0.2881
+round 6: weight change = 0.034031
+[VALID] M=171 | first sample len 191 | valid=False | starts 010000000000000000000000000000011000010000000010001000000000
+[TEMPDIAG] round 6: bit rate early 0.037 | late 0.196 | uniq raw 221
+[TIME] round 6: train 16.7s | sample 1.6s | search 352.5s | select 0.0s | total 370.8s
+BESTGRAPH 000000000000000010000000000000001100000110000000000000010000000000000000000001000000000000100000000000100010100100000000101001000000000000000100000010000100000000000000000
+round 6: db[0] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 6: db[10] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 6: db[74] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 6: best -1.2068 | mean -1.2068 | raw sample mean (connected) -1.4526 | valid samples 660/800 | mean len 170.5 | raw uniq 221 | counterexamples 0
+round 6: temp=fixed | select=plain | pool 735 | pool shapes 10 | db shapes 2 | best -1.2068 | db mean -1.2068
+step 200 | loss 0.2698
+step 400 | loss 0.2761
+step 600 | loss 0.2771
+round 7: weight change = 0.028787
+[VALID] M=171 | first sample len 171 | valid=True | starts 000000100000000000000000000000001000000100000000000000010000
+[TEMPDIAG] round 7: bit rate early 0.027 | late 0.244 | uniq raw 226
+[TIME] round 7: train 15.9s | sample 1.4s | search 350.9s | select 0.0s | total 368.2s
+BESTGRAPH 000000000000000010000000000000001100000110000000000000010000000000000000000001000000000000100000000000100010100100000000101001000000000000000100000010000100000000000000000
+round 7: db[0] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 7: db[10] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 7: db[74] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 7: best -1.2068 | mean -1.2068 | raw sample mean (connected) -1.2079 | valid samples 662/800 | mean len 170.7 | raw uniq 226 | counterexamples 0
+round 7: temp=fixed | select=plain | pool 737 | pool shapes 8 | db shapes 2 | best -1.2068 | db mean -1.2068
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# ---------------------------------------------------------------------------
+# FORMAL RUN (2x2 ablation, 3 seeds per arm) — reduced cost
+# ---------------------------------------------------------------------------
+RUN_TAG       = "formal"
+
+ROUNDS  = 7
+SEEDS   = 800      # was 2000; round 0 dominates runtime
+KEEP    = 75      # was 500; must stay clearly under the deduped pool
+STEPS   = 750      # was 1500; halves train time, still ample to move
+
+N_EIG      = 10
+K_CLUSTERS = 10    # ~10 picks per cluster at KEEP=100
+
+SEED_SOURCE  = "random"  # "empty" | "random" | "tree" | "mixed"
+SEARCH_MODE  = "two_flip"  # "one_flip" | "two_flip"
+SELECT_MODE  = "plain" # "diverse" | "plain"
+
+TEMP_MODE  =   "early_hot" # "fixed" | "early_hot" | "early_cold"
+TEMP_FIXED = 1.3
+TEMP_A     = 0.8
+TEMP_B     = 0.3
+EARLY      = 5
+
+PAIR_SAMPLES = 1200     # was 3000; round 0 cost scales with this too
+
+RANDOM_SEEDS = [42, 43, 44]    # was `= 42` — needs the loop to mean anything
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[TIME] round 0 local_search: 1497.4s (800 restarts)
+[CHECK 0] adjacency symmetric, no self-loops: True | max feature change under relabelling: 4.00e-15 (OK)
+[round 0] no clustering happened (pool <= KEEP), nothing to check
+[00:00:00] Pre-processing sequences       █████████████████████████████████████████████████████████████████████████████████████████████████████████████████ 0        /        0
+[00:00:00] Tokenize words                 █████████████████████████████████████████████████████████████████████████████████████████████████████████████████ 75       /       75
+[00:00:00] Count pairs                    █████████████████████████████████████████████████████████████████████████████████████████████████████████████████ 75       /       75
+[00:00:00] Compute merges                 █████████████████████████████████████████████████████████████████████████████████████████████████████████████████ 98       /       98
+[TEMP] mode=early_hot | schedule=0.8x5 + 0.3x14
+[ENC] chars 171 | tokens 18 | ids [3, 10, 8, 21, 21, 56, 52, 34, 8, 14, 21, 11, 30, 14, 7, 27, 1, 0] | back 171
+[LOSS] per-position mean loss: [4.804 4.716 4.83  4.693 4.787 4.781 4.862 4.776 4.955 4.761 4.815 4.713
+ 4.701 4.611 4.75  5.075 4.988 3.892 5.12 ]
+step 200 | loss 1.1007
+step 400 | loss 0.3308
+step 600 | loss 0.2887
+round 1: weight change = 0.074398
+[VALID] M=171 | first sample len 171 | valid=True | starts 011000010000000000100000000001010000000000000000000000000000
+[TEMPDIAG] round 1: bit rate early 0.086 | late 0.112 | uniq raw 91
+[TIME] round 1: train 16.3s | sample 1.4s | search 500.9s | select 0.1s | total 518.7s
+BESTGRAPH 001000000001011000000000000100000000000000010000000010000000000000000000001000001100100000001000000000000000000000000000100000000100000000000000001010000000001100000000000
+round 1: db[0] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 1: db[10] of 75 degrees [5, 5, 5, 3, 2] ... | max 5 | edges 18
+round 1: db[74] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 1: best -1.2068 | mean -1.8840 | raw sample mean (connected) -2.3962 | valid samples 783/800 | mean len 170.5 | raw uniq 91 | counterexamples 0
+C:\Users\16109\AppData\Local\Programs\Python\Python313\Lib\site-packages\networkx\algorithms\graph_hashing.py:211: UserWarning: The hashes produced for graphs without node or edge attributeschanged in v3.5 due to a bugfix (see documentation).
+  node_labels = _init_node_labels(G, edge_attr, node_attr)
+round 1: temp=early_hot | select=plain | pool 858 | pool shapes 22 | db shapes 5 | best -1.2068 | db mean -1.8840
+step 200 | loss 0.3060
+step 400 | loss 0.2801
+step 600 | loss 0.2937
+round 2: weight change = 0.034427
+[VALID] M=171 | first sample len 171 | valid=True | starts 000000000000001100000000010000001000000101000000000000010000
+[TEMPDIAG] round 2: bit rate early 0.123 | late 0.106 | uniq raw 82
+[TIME] round 2: train 16.4s | sample 1.5s | search 426.8s | select 0.0s | total 444.7s
+BESTGRAPH 001000000000000000001000000000100000000000100010000001000010000110001010011000000000100000000000000000000000000000000100000000000000000000010010000000000000000000010000000
+round 2: db[0] of 75 degrees [5, 5, 5, 3, 2] ... | max 5 | edges 18
+round 2: db[10] of 75 degrees [5, 5, 5, 3, 2] ... | max 5 | edges 18
+round 2: db[74] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 2: best -1.2068 | mean -1.6146 | raw sample mean (connected) -1.8670 | valid samples 788/800 | mean len 170.5 | raw uniq 82 | counterexamples 0
+round 2: temp=early_hot | select=plain | pool 863 | pool shapes 5 | db shapes 5 | best -1.2068 | db mean -1.6146
+step 200 | loss 0.3054
+step 400 | loss 0.2742
+step 600 | loss 0.2872
+round 3: weight change = 0.028350
+[VALID] M=171 | first sample len 171 | valid=True | starts 010000000000000000000110000000010000000000110000100000000001
+[TEMPDIAG] round 3: bit rate early 0.156 | late 0.065 | uniq raw 70
+[TIME] round 3: train 16.1s | sample 1.4s | search 426.4s | select 0.0s | total 444.0s
+BESTGRAPH 001000000000000000001000000000000000000000100010000001000010000110001010011000000000100000000000000000000000000000000100000000000010000000010010000000000000000000100000000
+round 3: db[0] of 75 degrees [5, 5, 5, 3, 2] ... | max 5 | edges 18
+round 3: db[10] of 75 degrees [5, 5, 5, 3, 2] ... | max 5 | edges 18
+round 3: db[74] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 3: best -1.2068 | mean -1.2885 | raw sample mean (connected) -1.5607 | valid samples 797/800 | mean len 171.0 | raw uniq 70 | counterexamples 0
+round 3: temp=early_hot | select=plain | pool 872 | pool shapes 5 | db shapes 5 | best -1.2068 | db mean -1.2885
+step 200 | loss 0.2787
+step 400 | loss 0.2627
+step 600 | loss 0.2675
+round 4: weight change = 0.033727
+[VALID] M=171 | first sample len 171 | valid=True | starts 001000000000000000001000000000000000000000100000000001000010
+[TEMPDIAG] round 4: bit rate early 0.235 | late 0.056 | uniq raw 67
+[TIME] round 4: train 16.5s | sample 1.5s | search 449.3s | select 0.0s | total 467.4s
+BESTGRAPH 001000000000000000001000000000000000000000100010000001000010000110001010011000000000100000000000000000000000000000000100000000000010000000010010000000000000000000100000000
+round 4: db[0] of 75 degrees [5, 5, 5, 3, 2] ... | max 5 | edges 18
+round 4: db[10] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 4: db[74] of 75 degrees [5, 5, 5, 3, 2] ... | max 5 | edges 18
+round 4: best -1.2068 | mean -1.2068 | raw sample mean (connected) -1.2612 | valid samples 799/800 | mean len 171.0 | raw uniq 67 | counterexamples 0
+round 4: temp=early_hot | select=plain | pool 874 | pool shapes 5 | db shapes 2 | best -1.2068 | db mean -1.2068
+step 200 | loss 0.2800
+step 400 | loss 0.2823
+step 600 | loss 0.2825
+round 5: weight change = 0.033101
+[VALID] M=171 | first sample len 171 | valid=True | starts 001000000000000000001000000000000000000000100000000001000010
+[TEMPDIAG] round 5: bit rate early 0.249 | late 0.058 | uniq raw 63
+[TIME] round 5: train 16.1s | sample 1.4s | search 403.0s | select 0.0s | total 420.5s
+BESTGRAPH 001000000000000000001000000000000000000000100000000001000010000110001010011000000000100010000000000000000000000000000100000000000010000000010010010000000000000000000000000
+round 5: db[0] of 75 degrees [5, 5, 5, 3, 2] ... | max 5 | edges 18
+round 5: db[10] of 75 degrees [5, 5, 5, 3, 2] ... | max 5 | edges 18
+round 5: db[74] of 75 degrees [5, 5, 5, 3, 2] ... | max 5 | edges 18
+round 5: best -1.2068 | mean -1.2068 | raw sample mean (connected) -1.2068 | valid samples 800/800 | mean len 171.0 | raw uniq 63 | counterexamples 0
+round 5: temp=early_hot | select=plain | pool 875 | pool shapes 2 | db shapes 2 | best -1.2068 | db mean -1.2068
+step 200 | loss 0.2705
+step 400 | loss 0.2661
+step 600 | loss 0.2784
+round 6: weight change = 0.065364
+[VALID] M=171 | first sample len 171 | valid=True | starts 011100000001000000000000000100000000000000010000000000000000
+[TEMPDIAG] round 6: bit rate early 0.256 | late 0.088 | uniq raw 71
+[TIME] round 6: train 16.8s | sample 1.7s | search 394.3s | select 0.0s | total 412.8s
+BESTGRAPH 001000000000000000001000000000000000000000100010000001000010000110001010011000000000100000000000000000000000000000000100000000000010000000010010000000000000000000100000000
+round 6: db[0] of 75 degrees [5, 5, 5, 3, 2] ... | max 5 | edges 18
+round 6: db[10] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 6: db[74] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 6: best -1.2068 | mean -1.2068 | raw sample mean (connected) -1.2068 | valid samples 798/800 | mean len 171.0 | raw uniq 71 | counterexamples 0
+round 6: temp=early_hot | select=plain | pool 873 | pool shapes 2 | db shapes 2 | best -1.2068 | db mean -1.2068
+step 200 | loss 0.2586
+step 400 | loss 0.2657
+step 600 | loss 0.2709
+round 7: weight change = 0.042684
+[VALID] M=171 | first sample len 171 | valid=True | starts 011000000001010000000000000100000000000000010000000010000000
+[TEMPDIAG] round 7: bit rate early 0.261 | late 0.068 | uniq raw 66
+[TIME] round 7: train 16.2s | sample 1.5s | search 397.6s | select 0.0s | total 415.2s
+BESTGRAPH 001000000000000000001000000000000000000000100000000001000010000110001010011000000000100010000000000000000000000000000100000000000010000000010010010000000000000000000000000
+round 7: db[0] of 75 degrees [5, 5, 5, 3, 2] ... | max 5 | edges 18
+round 7: db[10] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 7: db[74] of 75 degrees [5, 5, 5, 3, 2] ... | max 5 | edges 18
+round 7: best -1.2068 | mean -1.2068 | raw sample mean (connected) -1.2068 | valid samples 800/800 | mean len 171.0 | raw uniq 66 | counterexamples 0
+round 7: temp=early_hot | select=plain | pool 875 | pool shapes 2 | db shapes 2 | best -1.2068 | db mean -1.2068
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# ---------------------------------------------------------------------------
+# FORMAL RUN (2x2 ablation, 3 seeds per arm) — reduced cost
+# ---------------------------------------------------------------------------
+RUN_TAG       = "formal"
+
+ROUNDS  = 7
+SEEDS   = 800      # was 2000; round 0 dominates runtime
+KEEP    = 75      # was 500; must stay clearly under the deduped pool
+STEPS   = 750      # was 1500; halves train time, still ample to move
+
+N_EIG      = 10
+K_CLUSTERS = 10    # ~10 picks per cluster at KEEP=100
+
+SEED_SOURCE  = "random"  # "empty" | "random" | "tree" | "mixed"
+SEARCH_MODE  = "two_flip"  # "one_flip" | "two_flip"
+SELECT_MODE  = "diverse" # "diverse" | "plain"
+
+TEMP_MODE  =   "early_hot" # "fixed" | "early_hot" | "early_cold"
+TEMP_FIXED = 1.3
+TEMP_A     = 0.8
+TEMP_B     = 0.3
+EARLY      = 5
+
+PAIR_SAMPLES = 1200     # was 3000; round 0 cost scales with this too
+
+RANDOM_SEEDS = [42, 43, 44]    # was `= 42` — needs the loop to mean anything
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[TIME] round 0 local_search: 1465.4s (800 restarts)
+  [diverse_select] pool 800 -> 75 | 10 clusters, sizes [166, 136, 123, 109, 99, 67, 40, 33]...
+[CHECK 0] adjacency symmetric, no self-loops: True | max feature change under relabelling: 3.11e-15 (OK)
+
+========== DIVERSITY DIAGNOSTICS: round 0 ==========
+[CHECK 1] k-means: requested k=10, non-empty clusters=10, inertia=1356.3
+          cluster sizes min/median/max = 1/83/166 | singletons=1 | largest cluster holds 21% of pool
+          cluster | size | picked | best score | mean edges | top eigenvalue
+                7 |    1 |      1 |    -1.2068 |       18.0 |          2.449
+                6 |   33 |      9 |    -2.0515 |       18.0 |          2.322
+                2 |  166 |      9 |    -2.9327 |       18.0 |          2.201
+                0 |  109 |      8 |    -2.9487 |       18.0 |          2.201
+                3 |   99 |      8 |    -3.8495 |       18.0 |          2.111
+                8 |  123 |      8 |    -3.8522 |       18.0 |          2.105
+                4 |  136 |      8 |    -3.8648 |       18.0 |          2.124
+                9 |   40 |      8 |    -3.8862 |       18.0 |          2.142
+                5 |   67 |      8 |    -4.7574 |       18.0 |          2.040
+                1 |   26 |      8 |    -4.8052 |       18.0 |          2.068
+[CHECK 2] round-robin: fair share ~8 per cluster | picked per cluster min/max = 1/9 | 1 small clusters fully taken: True
+          within-cluster picks are the top-scoring members: True
+C:\Users\16109\AppData\Local\Programs\Python\Python313\Lib\site-packages\networkx\algorithms\graph_hashing.py:211: UserWarning: The hashes produced for graphs without node or edge attributeschanged in v3.5 due to a bugfix (see documentation).
+  node_labels = _init_node_labels(G, edge_attr, node_attr)
+[CHECK 3] unique shapes (WL hash): pool=136 | diverse pick=12 | score-only top-75=17
+          clusters covered: diverse=10 | score-only=3 of 10
+[CHECK 4] best score kept: True | mean diverse=-3.5976 vs score-only=-2.5364 | overlap with score-only: 19/75
+          feature spread (mean dist to centroid): diverse=3.202 vs score-only=3.104  (diverse should be larger)
+====================================================
+
+[00:00:00] Pre-processing sequences       █████████████████████████████████████████████████████████████████████████████████████████████████████████████████ 0        /        0
+[00:00:00] Tokenize words                 █████████████████████████████████████████████████████████████████████████████████████████████████████████████████ 75       /       75
+[00:00:00] Count pairs                    █████████████████████████████████████████████████████████████████████████████████████████████████████████████████ 75       /       75
+[00:00:00] Compute merges                 █████████████████████████████████████████████████████████████████████████████████████████████████████████████████ 98       /       98
+[TEMP] mode=early_hot | schedule=0.8x5 + 0.3x14
+[ENC] chars 171 | tokens 14 | ids [4, 59, 15, 21, 20, 59, 10, 34, 47, 47, 68, 8, 33, 0] | back 171
+[LOSS] per-position mean loss: [4.834 4.844 4.822 4.754 4.752 4.619 4.881 4.742 4.865 4.715 4.802 4.659
+ 4.731 4.903 4.684 4.752 5.071 4.715 4.753]
+step 200 | loss 1.1426
+step 400 | loss 0.3453
+step 600 | loss 0.2942
+round 1: weight change = 0.075493
+[VALID] M=171 | first sample len 171 | valid=True | starts 000000000100001000000100000001000010000010000000000000001000
+[TEMPDIAG] round 1: bit rate early 0.026 | late 0.116 | uniq raw 96
+  [diverse_select] pool 213 -> 75 | 10 clusters, sizes [45, 36, 36, 33, 28, 16, 9, 6]...
+[TIME] round 1: train 16.5s | sample 1.5s | search 469.8s | select 0.1s | total 487.8s
+
+========== DIVERSITY DIAGNOSTICS: round 1 ==========
+[CHECK 1] k-means: requested k=10, non-empty clusters=10, inertia=96.3
+          cluster sizes min/median/max = 1/22/45 | singletons=1 | largest cluster holds 21% of pool
+          cluster | size | picked | best score | mean edges | top eigenvalue
+                4 |    1 |      1 |    -1.2068 |       18.0 |          2.449
+                5 |   16 |     10 |    -2.0515 |       18.0 |          2.294
+                3 |    6 |      6 |    -2.0601 |       18.0 |          2.303
+                1 |   36 |     10 |    -2.9327 |       18.0 |          2.183
+                2 |   36 |      9 |    -3.8495 |       18.0 |          2.099
+                8 |   45 |      9 |    -3.8522 |       18.0 |          2.100
+                7 |    3 |      3 |    -3.8584 |       18.0 |          2.101
+                6 |   33 |      9 |    -3.8648 |       18.0 |          2.111
+                0 |   28 |      9 |    -4.7574 |       18.0 |          2.019
+                9 |    9 |      9 |    -4.8052 |       18.0 |          2.048
+[CHECK 2] round-robin: fair share ~8 per cluster | picked per cluster min/max = 1/10 | 3 small clusters fully taken: True
+          within-cluster picks are the top-scoring members: True
+C:\Users\16109\AppData\Local\Programs\Python\Python313\Lib\site-packages\networkx\algorithms\graph_hashing.py:211: UserWarning: The hashes produced for graphs without node or edge attributeschanged in v3.5 due to a bugfix (see documentation).
+  node_labels = _init_node_labels(G, edge_attr, node_attr)
+[CHECK 3] unique shapes (WL hash): pool=20 | diverse pick=9 | score-only top-75=9
+          clusters covered: diverse=10 | score-only=5 of 10
+[CHECK 4] best score kept: True | mean diverse=-3.5353 vs score-only=-2.8510 | overlap with score-only: 36/75
+          feature spread (mean dist to centroid): diverse=3.297 vs score-only=2.505  (diverse should be larger)
+[CHECK 5] iterative refinement: 34/75 of db are new this round
+====================================================
+
+BESTGRAPH 000001000000000000000110000000000000000100000000000000100000000000001000000000000000110001001011000000000000011000000000000010000000000000000000000000000010000000010000100
+round 1: db[0] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 1: db[10] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 1: db[74] of 75 degrees [3, 3, 2, 2, 2] ... | max 3 | edges 18
+round 1: best -1.2068 | mean -3.5353 | raw sample mean (connected) -3.5412 | valid samples 780/800 | mean len 170.5 | raw uniq 96 | counterexamples 0
+round 1: temp=early_hot | select=diverse | pool 855 | pool shapes 20 | db shapes 9 | best -1.2068 | db mean -3.5353
+step 200 | loss 0.2957
+step 400 | loss 0.2980
+step 600 | loss 0.2734
+round 2: weight change = 0.032078
+[VALID] M=171 | first sample len 171 | valid=True | starts 000000000000000100000001100000000000000100000100000000000000
+[TEMPDIAG] round 2: bit rate early 0.028 | late 0.109 | uniq raw 84
+  [diverse_select] pool 155 -> 75 | 10 clusters, sizes [31, 29, 21, 19, 17, 11, 11, 9]...
+[TIME] round 2: train 16.3s | sample 1.5s | search 460.1s | select 0.0s | total 477.9s
+
+========== DIVERSITY DIAGNOSTICS: round 2 ==========
+[CHECK 1] k-means: requested k=10, non-empty clusters=10, inertia=20.5
+          cluster sizes min/median/max = 1/14/31 | singletons=1 | largest cluster holds 20% of pool
+          cluster | size | picked | best score | mean edges | top eigenvalue
+                6 |    1 |      1 |    -1.2068 |       18.0 |          2.449
+                2 |   19 |      9 |    -2.0515 |       18.0 |          2.294
+                1 |    6 |      6 |    -2.0601 |       18.0 |          2.303
+                0 |   11 |      9 |    -2.9327 |       18.0 |          2.175
+                8 |   31 |      9 |    -3.8495 |       18.0 |          2.092
+                3 |   29 |      9 |    -3.8522 |       18.0 |          2.096
+                9 |    9 |      8 |    -3.8648 |       18.0 |          2.107
+                7 |   17 |      8 |    -4.7574 |       18.0 |          2.000
+                5 |   21 |      8 |    -4.7946 |       18.0 |          2.037
+                4 |   11 |      8 |    -4.8052 |       18.0 |          2.048
+[CHECK 2] round-robin: fair share ~8 per cluster | picked per cluster min/max = 1/9 | 2 small clusters fully taken: True
+          within-cluster picks are the top-scoring members: True
+[CHECK 3] unique shapes (WL hash): pool=10 | diverse pick=9 | score-only top-75=6
+          clusters covered: diverse=10 | score-only=6 of 10
+[CHECK 4] best score kept: True | mean diverse=-3.6469 vs score-only=-3.0814 | overlap with score-only: 41/75
+          feature spread (mean dist to centroid): diverse=2.840 vs score-only=2.700  (diverse should be larger)
+[CHECK 5] iterative refinement: 25/75 of db are new this round
+====================================================
+
+BESTGRAPH 000001000000000000000110000000000000000100000000000000100000000000001000000000000000110001001011000000000000011000000000000010000000000000000000000000000010000000010000100
+round 2: db[0] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 2: db[10] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 2: db[74] of 75 degrees [3, 3, 2, 2, 2] ... | max 3 | edges 18
+round 2: best -1.2068 | mean -3.6469 | raw sample mean (connected) -3.6957 | valid samples 790/800 | mean len 170.7 | raw uniq 84 | counterexamples 0
+round 2: temp=early_hot | select=diverse | pool 865 | pool shapes 10 | db shapes 9 | best -1.2068 | db mean -3.6469
+step 200 | loss 0.2812
+step 400 | loss 0.2795
+step 600 | loss 0.3036
+round 3: weight change = 0.026605
+[VALID] M=171 | first sample len 171 | valid=True | starts 000000001000000000000000000100010000000001000001000001000000
+[TEMPDIAG] round 3: bit rate early 0.016 | late 0.099 | uniq raw 77
+  [diverse_select] pool 141 -> 75 | 10 clusters, sizes [31, 23, 22, 20, 11, 9, 9, 9]...
+[TIME] round 3: train 16.1s | sample 1.5s | search 453.5s | select 0.0s | total 471.1s
+
+========== DIVERSITY DIAGNOSTICS: round 3 ==========
+[CHECK 1] k-means: requested k=10, non-empty clusters=10, inertia=0.0
+          cluster sizes min/median/max = 1/10/31 | singletons=1 | largest cluster holds 22% of pool
+          cluster | size | picked | best score | mean edges | top eigenvalue
+                4 |    1 |      1 |    -1.2068 |       18.0 |          2.449
+                0 |   11 |      9 |    -2.0515 |       18.0 |          2.294
+                3 |    6 |      6 |    -2.0601 |       18.0 |          2.303
+                6 |    9 |      9 |    -2.9327 |       18.0 |          2.175
+                9 |   22 |      9 |    -3.8495 |       18.0 |          2.092
+                2 |   20 |      9 |    -3.8522 |       18.0 |          2.095
+                1 |    9 |      8 |    -3.8648 |       18.0 |          2.107
+                7 |   23 |      8 |    -4.7574 |       18.0 |          2.000
+                5 |   31 |      8 |    -4.7946 |       18.0 |          2.037
+                8 |    9 |      8 |    -4.8052 |       18.0 |          2.048
+[CHECK 2] round-robin: fair share ~8 per cluster | picked per cluster min/max = 1/9 | 2 small clusters fully taken: True
+          within-cluster picks are the top-scoring members: True
+[CHECK 3] unique shapes (WL hash): pool=9 | diverse pick=9 | score-only top-75=6
+          clusters covered: diverse=10 | score-only=7 of 10
+[CHECK 4] best score kept: True | mean diverse=-3.6469 vs score-only=-3.2994 | overlap with score-only: 49/75
+          feature spread (mean dist to centroid): diverse=2.965 vs score-only=2.598  (diverse should be larger)
+[CHECK 5] iterative refinement: 15/75 of db are new this round
+====================================================
+
+BESTGRAPH 000001000000000000000110000000000000000100000000000000100000000000001000000000000000110001001011000000000000011000000000000010000000000000000000000000000010000000010000100
+round 3: db[0] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 3: db[10] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 3: db[74] of 75 degrees [3, 3, 2, 2, 2] ... | max 3 | edges 18
+round 3: best -1.2068 | mean -3.6469 | raw sample mean (connected) -3.6769 | valid samples 795/800 | mean len 170.9 | raw uniq 77 | counterexamples 0
+round 3: temp=early_hot | select=diverse | pool 870 | pool shapes 9 | db shapes 9 | best -1.2068 | db mean -3.6469
+step 200 | loss 0.2826
+step 400 | loss 0.2742
+step 600 | loss 0.2854
+round 4: weight change = 0.025020
+[VALID] M=171 | first sample len 171 | valid=True | starts 000000000000110000000000001000100000001000000000000100000000
+[TEMPDIAG] round 4: bit rate early 0.016 | late 0.103 | uniq raw 76
+  [diverse_select] pool 156 -> 75 | 10 clusters, sizes [27, 27, 27, 26, 15, 10, 9, 8]...
+[TIME] round 4: train 16.1s | sample 1.5s | search 475.3s | select 0.0s | total 493.0s
+
+========== DIVERSITY DIAGNOSTICS: round 4 ==========
+[CHECK 1] k-means: requested k=10, non-empty clusters=10, inertia=0.0
+          cluster sizes min/median/max = 1/12/27 | singletons=1 | largest cluster holds 17% of pool
+          cluster | size | picked | best score | mean edges | top eigenvalue
+                0 |    1 |      1 |    -1.2068 |       18.0 |          2.449
+                3 |   15 |      9 |    -2.0515 |       18.0 |          2.294
+                2 |    6 |      6 |    -2.0601 |       18.0 |          2.303
+                4 |    9 |      9 |    -2.9327 |       18.0 |          2.175
+                7 |   27 |      9 |    -3.8495 |       18.0 |          2.092
+                1 |   27 |      9 |    -3.8522 |       18.0 |          2.095
+                9 |   10 |      8 |    -3.8648 |       18.0 |          2.107
+                5 |   27 |      8 |    -4.7574 |       18.0 |          2.000
+                8 |   26 |      8 |    -4.7946 |       18.0 |          2.037
+                6 |    8 |      8 |    -4.8052 |       18.0 |          2.048
+[CHECK 2] round-robin: fair share ~8 per cluster | picked per cluster min/max = 1/9 | 2 small clusters fully taken: True
+          within-cluster picks are the top-scoring members: True
+[CHECK 3] unique shapes (WL hash): pool=9 | diverse pick=9 | score-only top-75=6
+          clusters covered: diverse=10 | score-only=6 of 10
+[CHECK 4] best score kept: True | mean diverse=-3.6469 vs score-only=-3.2021 | overlap with score-only: 43/75
+          feature spread (mean dist to centroid): diverse=2.966 vs score-only=2.728  (diverse should be larger)
+[CHECK 5] iterative refinement: 16/75 of db are new this round
+====================================================
+
+BESTGRAPH 000001000000000000000110000000000000000100000000000000100000000000001000000000000000110001001011000000000000011000000000000010000000000000000000000000000010000000010000100
+round 4: db[0] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 4: db[10] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 4: db[74] of 75 degrees [3, 3, 2, 2, 2] ... | max 3 | edges 18
+round 4: best -1.2068 | mean -3.6469 | raw sample mean (connected) -3.7754 | valid samples 797/800 | mean len 171.0 | raw uniq 76 | counterexamples 0
+round 4: temp=early_hot | select=diverse | pool 872 | pool shapes 9 | db shapes 9 | best -1.2068 | db mean -3.6469
+step 200 | loss 0.2792
+step 400 | loss 0.2661
+step 600 | loss 0.2684
+round 5: weight change = 0.019117
+[VALID] M=171 | first sample len 171 | valid=True | starts 000000001001010001000000000001000100000100000000000100000100
+[TEMPDIAG] round 5: bit rate early 0.021 | late 0.092 | uniq raw 74
+  [diverse_select] pool 143 -> 75 | 10 clusters, sizes [26, 25, 23, 23, 13, 9, 8, 8]...
+[TIME] round 5: train 16.6s | sample 1.5s | search 458.5s | select 0.0s | total 476.7s
+
+========== DIVERSITY DIAGNOSTICS: round 5 ==========
+[CHECK 1] k-means: requested k=10, non-empty clusters=10, inertia=0.0
+          cluster sizes min/median/max = 1/11/26 | singletons=1 | largest cluster holds 18% of pool
+          cluster | size | picked | best score | mean edges | top eigenvalue
+                4 |    1 |      1 |    -1.2068 |       18.0 |          2.449
+                3 |   13 |      9 |    -2.0515 |       18.0 |          2.294
+                1 |    7 |      7 |    -2.0601 |       18.0 |          2.303
+                0 |    9 |      9 |    -2.9327 |       18.0 |          2.175
+                8 |   23 |      9 |    -3.8495 |       18.0 |          2.092
+                2 |   26 |      8 |    -3.8522 |       18.0 |          2.095
+                9 |    8 |      8 |    -3.8648 |       18.0 |          2.107
+                6 |   25 |      8 |    -4.7574 |       18.0 |          2.000
+                5 |   23 |      8 |    -4.7946 |       18.0 |          2.037
+                7 |    8 |      8 |    -4.8052 |       18.0 |          2.048
+[CHECK 2] round-robin: fair share ~8 per cluster | picked per cluster min/max = 1/9 | 2 small clusters fully taken: True
+          within-cluster picks are the top-scoring members: True
+[CHECK 3] unique shapes (WL hash): pool=9 | diverse pick=9 | score-only top-75=6
+          clusters covered: diverse=10 | score-only=6 of 10
+[CHECK 4] best score kept: True | mean diverse=-3.6230 vs score-only=-3.2264 | overlap with score-only: 43/75
+          feature spread (mean dist to centroid): diverse=2.962 vs score-only=2.633  (diverse should be larger)
+[CHECK 5] iterative refinement: 3/75 of db are new this round
+====================================================
+
+BESTGRAPH 000001000000000000000110000000000000000100000000000000100000000000001000000000000000110001001011000000000000011000000000000010000000000000000000000000000010000000010000100
+round 5: db[0] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 5: db[10] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 5: db[74] of 75 degrees [3, 3, 2, 2, 2] ... | max 3 | edges 18
+round 5: best -1.2068 | mean -3.6230 | raw sample mean (connected) -3.6461 | valid samples 799/800 | mean len 171.0 | raw uniq 74 | counterexamples 0
+round 5: temp=early_hot | select=diverse | pool 874 | pool shapes 9 | db shapes 9 | best -1.2068 | db mean -3.6230
+step 200 | loss 0.2760
+step 400 | loss 0.2664
+step 600 | loss 0.2730
+round 6: weight change = 0.024732
+[VALID] M=171 | first sample len 171 | valid=True | starts 000000000000000010000000000000010000000000001010000000000100
+[TEMPDIAG] round 6: bit rate early 0.020 | late 0.094 | uniq raw 73
+  [diverse_select] pool 147 -> 75 | 10 clusters, sizes [32, 24, 22, 21, 14, 9, 8, 8]...
+[TIME] round 6: train 17.9s | sample 1.6s | search 459.9s | select 0.0s | total 479.5s
+
+========== DIVERSITY DIAGNOSTICS: round 6 ==========
+[CHECK 1] k-means: requested k=10, non-empty clusters=10, inertia=0.0
+          cluster sizes min/median/max = 1/11/32 | singletons=1 | largest cluster holds 22% of pool
+          cluster | size | picked | best score | mean edges | top eigenvalue
+                4 |    1 |      1 |    -1.2068 |       18.0 |          2.449
+                1 |   14 |      9 |    -2.0515 |       18.0 |          2.294
+                2 |    8 |      8 |    -2.0601 |       18.0 |          2.303
+                6 |    9 |      9 |    -2.9327 |       18.0 |          2.175
+                9 |   32 |      8 |    -3.8495 |       18.0 |          2.092
+                3 |   22 |      8 |    -3.8522 |       18.0 |          2.095
+                8 |    8 |      8 |    -3.8648 |       18.0 |          2.107
+                7 |   24 |      8 |    -4.7574 |       18.0 |          2.000
+                0 |   21 |      8 |    -4.7946 |       18.0 |          2.037
+                5 |    8 |      8 |    -4.8052 |       18.0 |          2.048
+[CHECK 2] round-robin: fair share ~8 per cluster | picked per cluster min/max = 1/9 | 1 small clusters fully taken: True
+          within-cluster picks are the top-scoring members: True
+[CHECK 3] unique shapes (WL hash): pool=9 | diverse pick=9 | score-only top-75=6
+          clusters covered: diverse=10 | score-only=6 of 10
+[CHECK 4] best score kept: True | mean diverse=-3.5991 vs score-only=-3.1782 | overlap with score-only: 43/75
+          feature spread (mean dist to centroid): diverse=2.984 vs score-only=2.687  (diverse should be larger)
+[CHECK 5] iterative refinement: 1/75 of db are new this round
+====================================================
+
+BESTGRAPH 000001000000000000000110000000000000000100000000000000100000000000001000000000000000110001001011000000000000011000000000000010000000000000000000000000000010000000010000100
+round 6: db[0] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 6: db[10] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 6: db[74] of 75 degrees [3, 3, 2, 2, 2] ... | max 3 | edges 18
+round 6: best -1.2068 | mean -3.5991 | raw sample mean (connected) -3.6198 | valid samples 798/800 | mean len 170.9 | raw uniq 73 | counterexamples 0
+round 6: temp=early_hot | select=diverse | pool 873 | pool shapes 9 | db shapes 9 | best -1.2068 | db mean -3.5991
+step 200 | loss 0.2714
+step 400 | loss 0.2713
+step 600 | loss 0.2764
+round 7: weight change = 0.023616
+[VALID] M=171 | first sample len 171 | valid=True | starts 000000000000000010000000000001000000010000000001000000000000
+[TEMPDIAG] round 7: bit rate early 0.021 | late 0.092 | uniq raw 75
+  [diverse_select] pool 142 -> 75 | 10 clusters, sizes [25, 22, 21, 21, 16, 10, 9, 9]...
+[TIME] round 7: train 15.9s | sample 1.5s | search 459.0s | select 0.0s | total 476.5s
+
+========== DIVERSITY DIAGNOSTICS: round 7 ==========
+[CHECK 1] k-means: requested k=10, non-empty clusters=10, inertia=0.0
+          cluster sizes min/median/max = 1/13/25 | singletons=1 | largest cluster holds 18% of pool
+          cluster | size | picked | best score | mean edges | top eigenvalue
+                4 |    1 |      1 |    -1.2068 |       18.0 |          2.449
+                2 |   16 |      9 |    -2.0515 |       18.0 |          2.294
+                3 |   10 |      9 |    -2.0601 |       18.0 |          2.303
+                7 |    9 |      8 |    -2.9327 |       18.0 |          2.175
+                1 |   22 |      8 |    -3.8495 |       18.0 |          2.092
+                9 |   21 |      8 |    -3.8522 |       18.0 |          2.095
+                6 |    9 |      8 |    -3.8648 |       18.0 |          2.107
+                0 |   25 |      8 |    -4.7574 |       18.0 |          2.000
+                5 |   21 |      8 |    -4.7946 |       18.0 |          2.037
+                8 |    8 |      8 |    -4.8052 |       18.0 |          2.048
+[CHECK 2] round-robin: fair share ~8 per cluster | picked per cluster min/max = 1/9 | 1 small clusters fully taken: True
+          within-cluster picks are the top-scoring members: True
+[CHECK 3] unique shapes (WL hash): pool=9 | diverse pick=9 | score-only top-75=6
+          clusters covered: diverse=10 | score-only=6 of 10
+[CHECK 4] best score kept: True | mean diverse=-3.5875 vs score-only=-3.0827 | overlap with score-only: 43/75
+          feature spread (mean dist to centroid): diverse=2.869 vs score-only=2.645  (diverse should be larger)
+[CHECK 5] iterative refinement: 7/75 of db are new this round
+====================================================
+
+BESTGRAPH 000001000000000000000110000000000000000100000000000000100000000000001000000000000000110001001011000000000000011000000000000010000000000000000000000000000010000000010000100
+round 7: db[0] of 75 degrees [5, 5, 4, 4, 2] ... | max 5 | edges 18
+round 7: db[10] of 75 degrees [4, 4, 4, 3, 3] ... | max 4 | edges 18
+round 7: db[74] of 75 degrees [3, 3, 2, 2, 2] ... | max 3 | edges 18
+round 7: best -1.2068 | mean -3.5875 | raw sample mean (connected) -3.7242 | valid samples 799/800 | mean len 171.0 | raw uniq 75 | counterexamples 0
+round 7: temp=early_hot | select=diverse | pool 874 | pool shapes 9 | db shapes 9 | best -1.2068 | db mean -3.5875
