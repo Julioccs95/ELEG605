@@ -19,7 +19,7 @@ This project focused on predicting loan default risk using statistical, machine 
 - Step 1: Download the zip file from the git repository https://github.com/Julioccs95/ELEG605/tree/main
 or just clone the directory.
 
-- Step 2: In the loop.py file, you can set the following settings to whatever settings you like. For more information about the parameters, you can read more about it in the report.\
+- Step 2: In the loop.py file, you can set the following settings to whatever settings you like. For more information about the parameters, you can read more about it in the report.
 
 ROUNDS  = 7
 SEEDS   = 1000     
