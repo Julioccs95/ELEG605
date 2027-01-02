@@ -3,7 +3,7 @@
 This project focused on predicting loan default risk using statistical, machine learning, and deep learning models. The objective was to solve a binary classification problem by applying appropriate data preprocessing, feature engineering, regularization techniques, and model evaluation metrics. In addition to comparing predictive models, I developed a credit scorecard based on a logistic regression model to translate the most influential factors into an interpretable risk scoring system.
 
 ## Project Report & Additional Documents
- - [View full report]([STAT468_final_paper.pdf](https://github.com/Julioccs95/ELEG605/blob/main/ELEG605_final_report_v2.pdf))
+ - [View full report](https://github.com/Julioccs95/ELEG605/blob/main/ELEG605_final_report_v2.pdf)
 
 
 ## Skills Demonstrated
