@@ -1,6 +1,8 @@
 # Extending PatternBoost with Diversity-Aware Selection and Adaptive Sampling
 
-This project focused on predicting loan default risk using statistical, machine learning, and deep learning models. The objective was to solve a binary classification problem by applying appropriate data preprocessing, feature engineering, regularization techniques, and model evaluation metrics. In addition to comparing predictive models, I developed a credit scorecard based on a logistic regression model to translate the most influential factors into an interpretable risk scoring system.
+For this project, I decided to revisit a previous research project on applying PatternBoost in spectral graph theory. PatternBoost is a framework used to find counterexamples to mathematical conjectures by, in our case, passing graphs into a local search algorithm and selecting the best-scoring graphs based on a reward function. Then, we pass the best-scoring graphs to a transformer (LLM) for training so that we can generate graphs with similar characteristics, which are subsequently passed into the local search algorithm. We repeat this process of local search and transformer-based graph generation until the specified number of rounds is completed.
+
+I wanted to extend this project to address an existing bottleneck in which the framework may plateau at a local maximum, repeatedly selecting the same set of high-scoring graphs across iterations. To address this issue, I introduced diversity into both the selection and generation phases of the framework.
 
 ## Project Report & Additional Documents
  - [View full report](https://github.com/Julioccs95/ELEG605/blob/main/ELEG605_final_report_v2.pdf)
